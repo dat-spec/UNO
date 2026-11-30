@@ -1,0 +1,57 @@
+#en este archivo estan las funciones color_al_azar, color_de_texto, repartir_mazo, mostrar_mazo y robar_carta
+#es mi biblioteca propia para el juego de uno, y el juego las importa desde juego_uno.py
+#estas funciones son muy importantes para el programa principal, ya que sin ellas no se podria repartir el mazo, que es como empieza el juego
+from colorama import Fore, init  #uso la biblioteca de colorama para darle color a las letras en este caso para las cartas
+init(autoreset=True)             #para correr el programa hay que instalarla con: pip install colorama
+
+
+
+def color_al_azar():
+    opción_color = random.randint (1,4)
+    if opción_color == 1:
+         color = "rojo"
+    elif opción_color == 2:
+         color = "amarillo"
+    elif opción_color == 3:
+         color = "azul"
+    else:
+         color = "verde"
+    return color
+
+
+def color_de_texto(color):
+    if color == "rojo":
+        return Fore.RED
+    elif color == "amarillo":
+        return Fore.YELLOW
+    elif color == "azul":
+        return Fore.BLUE
+    else:
+        return Fore.GREEN
+
+
+def repartir_mazo(cantidad):
+    #el mazo es una matriz: cada fila es una carta y tiene 2 columnas, la 0 es el color y la 1 es el numero
+    #uso una lista de cartas, y cada carta es una lista [color, numero], para poder recorrer, quitar y agregar cartas
+    mazo = []
+    contador = 0
+    while contador < cantidad:
+      color = color_al_azar() 
+      numero = random.randint(0,9)
+      mazo.append([color, numero]) # si hubuiera hecho esto desde el principio no me hubiera matado la cabeza las listas ahorran mucho 🥲
+      contador = contador + 1
+    return mazo
+
+
+
+def mostrar_mazo(mazo):
+    #recorro el mazo para que el jugador vea el numero de cada carta junto a su color y su numero (es para que se vea estetico)
+    for posicion, carta in enumerate(mazo):
+        print(posicion + 1, color_de_texto(carta[0]) + carta[0], carta[1])
+
+
+
+def robar_carta():
+    color = color_al_azar()
+    numero = random.randint(0,9)
+    return color, numero
