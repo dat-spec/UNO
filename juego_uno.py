@@ -1,38 +1,6 @@
-mport random
-#aqui importare un libreria para los colores posdata: le preguntare al profe como se hace
-
-
-def color_al_azar():
-     opción_color = random.randint (1,4)
-     if opción_color == 1:
-         color = "rojo"
-     elif opción_color == 2:
-         color = "amarillo"
-     elif opción_color == 3:
-         color = "azul"
-     else:
-         color = "verde"
-     return color
-
-def repartir_mazo(cantidad):
-    #uso una lista de cartas, y cada carta es una lista [color, numero], para poder recorrer, quitar y agregar cartas
-    mazo = []
-    contador = 0
-    while contador < cantidad:
-      color = color_al_azar() 
-      numero = random.randint(0,9)
-      mazo.append([color, numero]) # si hubuiera hecho esto desde el principio no me hubiera matado la cabeza las listas ahorran mucho 🥲
-      contador = contador + 1
-    return mazo
-def mostrar_mazo(mazo):
-    #recorro el mazo para que el jugador vea el numero de cada carta junto a su color y su numero (es para que se vea estetico)
-    for posicion, carta in enumerate(mazo):
-        print(posicion + 1, carta[0], carta[1])
-def robar_carta():
-    color = color_al_azar()
-    numero = random.randint(0,9)
-    return color, numero
-
+import random
+from cartas_uno import color_al_azar, color_de_texto, repartir_mazo, mostrar_mazo, robar_carta
+#reviso si la carta elegida coincide en color o en numero con la de la mesa
 def es_valida(color_elegido,numero_elegido,color_actual,numero_actual):
     color_igual = color_elegido == color_actual
     numero_igual = numero_elegido == numero_actual
@@ -85,16 +53,17 @@ def calcular_puntaje(mazo_del_jugador,mazo_de_la_maquina):
         print("la computadora gana por puntos")
     else:
         print("quedaron igual de puntos")
-    
+#imprimo quien gano, con cuantas cartas se quedo el perdedor y los turnos    
 def mostrar_resultado(ganador, cartas_restantes_del_perdedor, num_turno):
     print("y el ganador es: ", ganador)
     print("el perdedor se quedo con: ", cartas_restantes_del_perdedor)
     print("estos fueron los turnos de la partida: ", num_turno)
-    
+#aqui se juega una partida completa, alternando turnos hasta que alguien se quede sin cartas    
 def jugar():
     color_actual = color_al_azar()
     numero_actual = random.randint (0,9)
-    print ("carta en la mesa: ", color_actual, numero_actual)
+    print ("carta en la mesa: ", color_de_texto(color_actual) + color_actual, numero_actual)
+
     
     mazo_jugador = repartir_mazo(7)
     mazo_maquina = repartir_mazo(7)
@@ -113,8 +82,8 @@ def jugar():
                 print("la jugada es valida")
                 color_actual = color_elegido
                 numero_actual = numero_elegido
-                print("ahora la carta en la mesa es: ", color_actual, numero_actual)
-                #ya quedo como le enseñare al jugador que carta quedo en la mesa en este caso tuve que crear nuevas varibles para guardar la carta
+                print("ahora la carta en la mesa es: ", color_de_texto(color_actual) + color_actual, numero_actual)
+                
             else:
                 carta_robada = robar_carta()
                 #la carta que robo la meto al mazo con append, y la paso a lista [color, numero] para que quede igual que las demas
@@ -130,17 +99,17 @@ def jugar():
                 #la carta que jugo la maquina pasa a ser la de la mesa
                 color_actual = color_jugado
                 numero_actual = numero_jugado
-                print("la computadora juega: ", color_actual, numero_actual)
+                print("la computadora juega: ", color_de_texto(color_actual) + color_actual, numero_actual)
             else:
-            #como no tenia carta que sirviera, roba una y se la agrego a su mazo
+                #como no tenia carta que sirviera, roba una y se la agrego a su mazo
                 carta_robada = robar_carta()
                 mazo_maquina.append([carta_robada[0], carta_robada[1]])
                 print("la computadora no tenia carta y robo una")
-        #cuento cuantas cartas le quedan a la maquina con len
+            #cuento cuantas cartas le quedan a la maquina con len
             cartas_de_la_maquina = len(mazo_maquina)
             turno_actual = "jugador"
             num_turno = num_turno + 1
-        #cuando sale del while alguien se quedo sin cartas, asi que comparo cuantas le quedaron a cada quien
+    #cuando sale del while alguien se quedo sin cartas, asi que comparo cuantas le quedaron a cada quien
     if cartas_del_jugador < cartas_de_la_maquina:
         ganador = "jugador"
         cartas_restantes_del_perdedor = cartas_de_la_maquina
@@ -153,13 +122,43 @@ def jugar():
 
     mostrar_resultado(ganador, cartas_restantes_del_perdedor, num_turno - 1)
     calcular_puntaje(mazo_jugador,mazo_maquina)
-    
+    guardar_partida(ganador,cartas_restantes_del_perdedor,num_turno-1)
+
+# aqui guardo cada partida con "a" para que se vayan agregando sin que se borren las anteriores
+#el formato para mostrar es: ganador,cartas restantes del perdedor, turnos
+def guardar_partida(ganador,cartas_restantes_del_perdedor,num_turno):
+    archivo = open("puntuación_del_juego.txt","a",encoding="utf-8")
+    archivo.write(ganador+","+str(cartas_restantes_del_perdedor)+","+str(num_turno)+"\n")
+    archivo.close()
+
+def puntuaciones():
+    #abro y cierro con "a" para que el archivo exista aunque todavia no haya partidas
+    archivo = open("puntuación_del_juego.txt","a",encoding="utf-8")
+    archivo.close()
+    #el archivo se lee para poder imprimirlo
+    archivo = open("puntuación_del_juego.txt","r",encoding="utf-8")
+    jugador = 0
+    computadora = 0
+    for linea in archivo:
+        datos = linea.strip().split(",")
+        print("ganador :",datos[0] + ",", "estas fueron las cartas restantes del perdedor: ",datos[1] + ",", "y este es el numero de turnos que se jugo:",datos[2])
+        if datos[0]== "jugador":
+            jugador += 1
+        elif datos[0] == "computadora":
+            computadora+= 1
+    #muestro cuantas partidas ha ganado cada quien, usando los contadores que llene al leer el archivo
+    print("partidas ganadas por el jugador:", jugador, "y por la computadora:", computadora)
+    archivo.close()
+
+
+ #menu principal, desde aqui se juega, se ven las instrucciones o el historial   
 def main():
     opcion = 0
-    while opcion !=3:
+    while opcion !=4:
         print(" 1. jugar UNO")
         print(" 2. instrucciones")
-        print (" 3. salir")
+        print(" 3. Ver puntuaciones")
+        print (" 4. salir")
         opcion = int(input("elige una opcion: "))
         match opcion:
             case 1:
@@ -167,7 +166,9 @@ def main():
             case 2:
                 print(" es jugar el juego de mesa UNO pero muy basico sin nada de come +2, +4, ni cambios de colores etc")
             case 3:
-                print( "wow no pense que de verdad pusieras 3 y si fue asi pues adios")
+                puntuaciones()
+            case 4:
+                print( "wow no pense que de verdad pusieras 4 y si fue asi pues adios")
             case _:
                 print(" esto ni siquiera estaba como opciones")
 
